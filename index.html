@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>이등병의 편지 — 세일쌤께</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;600;700&family=Noto+Sans+KR:wght@300;400;500;700&display=swap');
+
+    :root {
+      --khaki:     #3b4a2f;
+      --khaki-mid: #4f6035;
+      --khaki-lt:  #7a8c5a;
+      --sand:      #c8b97a;
+      --sand-lt:   #e8ddb0;
+      --paper:     #f5efd8;
+      --paper-dk:  #ede3c0;
+      --ink:       #1a1a12;
+      --ink-sub:   #3d3d2a;
+      --red-stamp: #8b1a1a;
+      --white:     #ffffff;
+    }
+
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: var(--khaki);
+      background-image:
+        repeating-linear-gradient(0deg,   transparent, transparent 40px, rgba(0,0,0,.04) 40px, rgba(0,0,0,.04) 41px),
+        repeating-linear-gradient(90deg,  transparent, transparent 40px, rgba(0,0,0,.04) 40px, rgba(0,0,0,.04) 41px);
+      font-family: 'Noto Serif KR', serif;
+      color: var(--ink);
+      min-height: 100vh;
+      cursor: crosshair;
+      overflow-x: hidden;
+    }
+
+    /* ── 총소리 이펙트 레이어 ── */
+    #fx-layer {
+      position: fixed; inset: 0;
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    /* 총구 화염 */
+    .muzzle {
+      position: absolute;
+      width: 60px; height: 60px;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      animation: muzzleAnim .12s ease-out forwards;
+    }
+    .muzzle::before {
+      content: '';
+      position: absolute; inset: 0;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fff 0%, #ffe066 25%, #ff8800 55%, transparent 75%);
+      animation: muzzleAnim .12s ease-out forwards;
+    }
+    @keyframes muzzleAnim {
+      0%   { transform: translate(-50%,-50%) scale(0); opacity: 1; }
+      60%  { transform: translate(-50%,-50%) scale(1.4); opacity: .9; }
+      100% { transform: translate(-50%,-50%) scale(2);   opacity: 0; }
+    }
+
+    /* 총알 구멍 */
+    .bullet-hole {
+      position: absolute;
+      width: 14px; height: 14px;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+    .bullet-hole::before {
+      content: '';
+      position: absolute; inset: 0;
+      border-radius: 50%;
+      background: radial-gradient(circle, #000 30%, #222 55%, #555 70%, transparent 90%);
+      box-shadow: 0 0 0 2px #888, 0 0 6px rgba(0,0,0,.6);
+    }
+    /* 균열 */
+    .bullet-hole::after {
+      content: '';
+      position: absolute;
+      top: 50%; left: 50%;
+      width: 28px; height: 28px;
+      transform: translate(-50%,-50%);
+      background: transparent;
+      border-radius: 50%;
+      box-shadow:
+        0 0 0 1px rgba(0,0,0,.2),
+        2px -4px 0 0 rgba(0,0,0,.1),
+        -3px 5px 0 0 rgba(0,0,0,.1),
+        5px 2px 0 0 rgba(0,0,0,.1);
+    }
+
+    /* 파티클 */
+    .particle {
+      position: absolute;
+      width: 4px; height: 4px;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    /* 화면 흔들림 */
+    @keyframes shakeScreen {
+      0%   { transform: translate(0,0); }
+      15%  { transform: translate(-4px, 3px); }
+      30%  { transform: translate(4px, -3px); }
+      45%  { transform: translate(-3px, -2px); }
+      60%  { transform: translate(3px, 2px); }
+      75%  { transform: translate(-1px, 1px); }
+      100% { transform: translate(0,0); }
+    }
+    .shake { animation: shakeScreen .18s ease-out; }
+
+    /* 연기 */
+    .smoke {
+      position: absolute;
+      width: 20px; height: 20px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(200,200,180,.5), transparent 70%);
+      pointer-events: none;
+      animation: smokeDrift 1s ease-out forwards;
+    }
+    @keyframes smokeDrift {
+      0%   { transform: translate(-50%,-50%) scale(.5); opacity: .7; }
+      100% { transform: translate(calc(-50% + var(--dx,0px)), calc(-50% - 40px)) scale(3); opacity: 0; }
+    }
+
+    /* ── 탄띠 상단 헤더 ── */
+    .ammo-belt {
+      width: 100%;
+      background: repeating-linear-gradient(
+        90deg,
+        #2a3520 0px, #2a3520 14px,
+        #1a2212 14px, #1a2212 20px,
+        #2a3520 20px, #2a3520 40px,
+        #c8a832 40px, #c8a832 44px,
+        #a88820 44px, #a88820 50px,
+        #c8a832 50px, #c8a832 54px,
+        #2a3520 54px, #2a3520 80px
+      );
+      height: 28px;
+    }
+
+    /* ── 상단 배너 ── */
+    header {
+      background: linear-gradient(180deg, #1a2212 0%, #2a3520 40%, #3b4a2f 100%);
+      color: var(--sand-lt);
+      text-align: center;
+      padding: 50px 20px 40px;
+      position: relative;
+      overflow: hidden;
+      border-bottom: 3px solid var(--sand);
+    }
+    header::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.02'%3E%3Cpath d='M0 0h40v40H0V0zm40 40h40v40H40V40zm0-40h2l-2 2V0zm0 4l4-4h2l-6 6V4zm0 4l8-8h2L40 10V8zm0 4L52 0h2L40 14v-2zm0 4L56 0h2L40 18v-2zm0 4L60 0h2L40 22v-2zm0 4L64 0h2L40 26v-2zm0 4L68 0h2L40 30v-2zm0 4L72 0h2L40 34v-2zm0 4L76 0h2L40 38v-2zm0 4L80 0v2L42 40h-2zm4 0L80 4v2L46 40h-2zm4 0L80 8v2L50 40h-2zm4 0L80 12v2L54 40h-2zm4 0L80 16v2L58 40h-2zm4 0L80 20v2L62 40h-2zm4 0L80 24v2L66 40h-2zm4 0L80 28v2L70 40h-2zm4 0L80 32v2L74 40h-2zm4 0L80 36v2L78 40h-2zm4 0L80 40h-2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+      opacity: 0.4;
+    }
+    .header-rank {
+      font-size: 12px;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--sand);
+      margin-bottom: 16px;
+      font-family: 'Noto Sans KR', sans-serif;
+    }
+    header h1 {
+      font-size: clamp(32px, 6vw, 64px);
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      line-height: 1.15;
+      text-shadow: 2px 3px 8px rgba(0,0,0,.5);
+      margin-bottom: 10px;
+    }
+    header h1 em {
+      font-style: normal;
+      color: var(--sand);
+      border-bottom: 2px solid var(--sand);
+    }
+    .header-sub {
+      font-size: 15px;
+      font-family: 'Noto Sans KR', sans-serif;
+      font-weight: 300;
+      color: rgba(232,221,176,.75);
+      letter-spacing: 0.12em;
+      margin-top: 14px;
+    }
+    /* 별/계급장 */
+    .stars {
+      font-size: 22px;
+      color: var(--sand);
+      letter-spacing: 8px;
+      margin-top: 20px;
+      opacity: .8;
+    }
+
+    /* ── 문서 번호 바 ── */
+    .doc-bar {
+      background: var(--khaki);
+      border-top: 1px solid var(--sand);
+      border-bottom: 1px solid var(--sand);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 5%;
+      font-family: 'Noto Sans KR', sans-serif;
+      font-size: 11px;
+      letter-spacing: 0.15em;
+      color: var(--sand-lt);
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .doc-bar span { opacity: .8; }
+    .classified {
+      background: var(--red-stamp);
+      color: white;
+      padding: 3px 12px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      transform: rotate(-1deg);
+    }
+
+    /* ── 본문 래퍼 ── */
+    .page-wrap {
+      max-width: 820px;
+      margin: 50px auto;
+      padding: 0 20px 60px;
+    }
+
+    /* ── 편지지 ── */
+    .letter {
+      background: var(--paper);
+      background-image:
+        repeating-linear-gradient(transparent, transparent 27px, #c9b88a 27px, #c9b88a 28px);
+      border: 1px solid #b8a870;
+      box-shadow:
+        0 2px 0 #a89860,
+        0 4px 0 #98886c,
+        4px 6px 30px rgba(0,0,0,.4),
+        inset 0 0 60px rgba(180,160,100,.15);
+      padding: 50px 60px 60px;
+      position: relative;
+      border-radius: 2px;
+    }
+    .letter::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 60px;
+      width: 2px; height: 100%;
+      background: rgba(180,80,80,.25);
+    }
+
+    /* ── 편지 헤더 ── */
+    .letter-header {
+      text-align: center;
+      margin-bottom: 38px;
+      padding-bottom: 28px;
+      border-bottom: 1px dashed #b8a870;
+      position: relative;
+    }
+    .letter-unit {
+      font-family: 'Noto Sans KR', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.3em;
+      color: var(--khaki-mid);
+      margin-bottom: 8px;
+    }
+    .letter-title {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--khaki);
+      letter-spacing: 0.08em;
+      line-height: 1.3;
+    }
+    .letter-date {
+      font-family: 'Noto Sans KR', sans-serif;
+      font-size: 13px;
+      color: var(--ink-sub);
+      margin-top: 12px;
+      letter-spacing: 0.05em;
+    }
+    .stamp {
+      position: absolute;
+      top: -10px; right: 0;
+      width: 80px; height: 80px;
+      border-radius: 50%;
+      border: 4px double var(--red-stamp);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      transform: rotate(-15deg);
+      opacity: .6;
+    }
+    .stamp span {
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--red-stamp);
+      letter-spacing: 0.05em;
+      line-height: 1.4;
+      font-family: 'Noto Sans KR', sans-serif;
+    }
+
+    /* ── 본문 ── */
+    .letter-to {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--khaki);
+      margin-bottom: 24px;
+    }
+    .letter-body p {
+      font-size: 15.5px;
+      line-height: 2.1;
+      color: var(--ink);
+      margin-bottom: 18px;
+      text-align: justify;
+      word-break: keep-all;
+    }
+    .letter-body p.indent { text-indent: 1.5em; }
+
+    /* ── 인수인계 섹션 ── */
+    .briefing {
+      background: rgba(59,74,47,.06);
+      border: 1px solid rgba(59,74,47,.2);
+      border-left: 4px solid var(--khaki-mid);
+      border-radius: 0 6px 6px 0;
+      padding: 20px 24px;
+      margin: 28px 0;
+    }
+    .briefing-title {
+      font-family: 'Noto Sans KR', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      color: var(--khaki-mid);
+      margin-bottom: 16px;
+    }
+    .briefing ul { list-style: none; }
+    .briefing ul li {
+      font-size: 14.5px;
+      line-height: 1.9;
+      color: var(--ink-sub);
+      padding-left: 20px;
+      position: relative;
+      margin-bottom: 6px;
+    }
+    .briefing ul li::before {
+      content: '▸';
+      position: absolute;
+      left: 0;
+      color: var(--khaki-lt);
+    }
+
+    /* ── 병사 카드 ── */
+    .soldiers-title {
+      font-family: 'Noto Sans KR', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.25em;
+      color: var(--khaki-mid);
+      margin: 32px 0 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .soldiers-title::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: rgba(59,74,47,.25);
+    }
+    .soldier-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+    .soldier-card {
+      background: rgba(255,255,255,.55);
+      border: 1px solid #c8b87a;
+      border-radius: 6px;
+      padding: 14px 16px;
+      position: relative;
+      transition: box-shadow .2s;
+    }
+    .soldier-card:hover { box-shadow: 0 4px 16px rgba(59,74,47,.2); }
+    .soldier-card.star::before {
+      content: '★';
+      position: absolute;
+      top: 10px; right: 12px;
+      color: var(--sand);
+      font-size: 16px;
+    }
+    .soldier-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--khaki);
+      margin-bottom: 6px;
+      font-family: 'Noto Sans KR', sans-serif;
+    }
+    .soldier-status {
+      display: inline-block;
+      font-size: 10px;
+      font-family: 'Noto Sans KR', sans-serif;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      padding: 2px 8px;
+      border-radius: 20px;
+      margin-bottom: 8px;
+    }
+    .status-green  { background: #d4edda; color: #155724; }
+    .status-yellow { background: #fff3cd; color: #856404; }
+    .status-red    { background: #f8d7da; color: #721c24; }
+    .status-blue   { background: #d1ecf1; color: #0c5460; }
+    .soldier-note {
+      font-size: 12.5px;
+      line-height: 1.7;
+      color: var(--ink-sub);
+    }
+
+    /* ── 마무리 ── */
+    .letter-closing {
+      margin-top: 38px;
+      padding-top: 24px;
+      border-top: 1px dashed #b8a870;
+      font-size: 15.5px;
+      line-height: 2;
+      color: var(--ink);
+    }
+    .letter-sig {
+      margin-top: 36px;
+      text-align: right;
+    }
+    .letter-sig p {
+      font-size: 15px;
+      color: var(--ink-sub);
+      line-height: 2;
+    }
+    .letter-sig .sig-name {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--khaki);
+      margin-top: 8px;
+    }
+    .sig-seal {
+      display: inline-block;
+      width: 52px; height: 52px;
+      border-radius: 50%;
+      border: 3px solid var(--khaki);
+      line-height: 52px;
+      text-align: center;
+      font-size: 18px;
+      color: var(--khaki);
+      margin-top: 12px;
+      opacity: .6;
+      transform: rotate(-8deg);
+    }
+
+    /* ── 아래 탄띠 ── */
+    .ammo-belt-bottom {
+      background: repeating-linear-gradient(
+        90deg,
+        #1a2212 0px, #1a2212 14px,
+        #2a3520 14px, #2a3520 20px,
+        #1a2212 20px, #1a2212 40px,
+        #a88820 40px, #a88820 44px,
+        #c8a832 44px, #c8a832 50px,
+        #a88820 50px, #a88820 54px,
+        #1a2212 54px, #1a2212 80px
+      );
+      height: 28px;
+      margin-top: 40px;
+    }
+
+    /* ── 조준선 오버레이 (우하단) ── */
+    .crosshair-hint {
+      position: fixed;
+      bottom: 24px; right: 24px;
+      opacity: .35;
+      pointer-events: none;
+    }
+    .crosshair-hint svg { width: 56px; height: 56px; }
+
+    /* ── 반응형 ── */
+    @media (max-width: 640px) {
+      .letter { padding: 36px 28px 44px; }
+      .letter::before { left: 30px; }
+      .letter-title { font-size: 22px; }
+      .stamp { display: none; }
+      .soldier-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 400px) {
+      .letter { padding: 28px 18px 36px; }
+      .soldier-grid { grid-template-columns: 1fr; }
+    }
+
+    /* ── 스크롤바 ── */
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: var(--khaki); }
+    ::-webkit-scrollbar-thumb { background: var(--khaki-lt); border-radius: 4px; }
+  </style>
+</head>
+<body>
+
+<!-- 이펙트 레이어 -->
+<div id="fx-layer"></div>
+
+<!-- 탄띠 -->
+<div class="ammo-belt"></div>
+
+<!-- 헤더 -->
+<header>
+  <div class="header-rank">◈ 전방 부대 특급 기밀 서신 ◈</div>
+  <h1>이등병의 <em>편지</em></h1>
+  <p class="header-sub">세일쌤께 드리는 인수인계 보고서</p>
+  <div class="stars">★ ★ ★</div>
+</header>
+
+<!-- 문서 번호 바 -->
+<div class="doc-bar">
+  <span>문서번호: C4D-2024-EVE-001</span>
+  <span class="classified">인수인계 문서</span>
+  <span>발신: 이동훈 선임강사</span>
+  <span>수신: 세일쌤</span>
+</div>
+
+<!-- 편지 본문 -->
+<div class="page-wrap">
+  <div class="letter">
+
+    <!-- 편지 헤더 -->
+    <div class="letter-header">
+      <div class="letter-unit">대한민국 영상학과 저녁반 사령부</div>
+      <div class="letter-title">세일쌤께 드리는 편지</div>
+      <div class="letter-date">2024년 — Cinema 4D 저녁반 인수인계 보고서</div>
+      <div class="stamp"><span>인수<br>인계<br>완료</span></div>
+    </div>
+
+    <!-- 본문 -->
+    <div class="letter-body">
+
+      <p class="letter-to">세일쌤께,</p>
+
+      <p class="indent">요즘은 그런 생각이 자주 듭니다. 쌤이 갖고 있는 능력들을 저도 한 번 느껴보고 싶다는 생각. 대근이 포폴을 보면서 그런 생각이 들었어요. 대근이 뿐만 아니라 미진이 포폴이나 유튜브에 올라와 있는 3D 포폴들…</p>
+
+      <p class="indent">영상학과가 신뢰를 주면서 여기까지 오는 건 기초 과정을 맡은 저희 강사들의 노력도 있었겠지만, 그걸 결과물로 만들어낸 쌤의 역량이 진짜 중요하다고 생각이 듭니다.</p>
+
+      <p class="indent">그 아성에 따라가보려고 열심히 시포디 2까지 수업을 했지만, 3부터 하시는 쌤이 보시기에 여전히 부족한 점이 많을 겁니다. 저녁반 특성상 지각도 잦고 오전반만큼 개인 시간을 투자할 수 있는 학생들이 많은 게 아니라, 알려줬던 걸 다시 까먹고 그러는 경우도 많습니다.</p>
+
+      <p>언제든 수업하시면서 저녁반 관련해서 궁금한 게 생기면 말씀해주십쇼!! 수업 문제없이 진행할 수 있도록 짜잘한 부분들 아래 써놓겠습니다!</p>
+
+      <!-- 인수인계 현황 -->
+      <div class="briefing">
+        <div class="briefing-title">◆ 전투 현황 보고 — 이때까지 진행 사항</div>
+        <ul>
+          <li>옥테인 기초는 전부 마쳤습니다. 단, 저녁반 특성상 익스프레소 같은 부분은 필요하지 않다고 판단하여 진행하지 않았고, 모그라프도 살짝 찍먹 정도 해본 수준입니다.</li>
+          <li>옥테인 기초는 했지만 심화는 경험이 많지 않아 <strong>Mix Material</strong> 같은 것들은 추가 교육이 필요합니다.</li>
+          <li>모그라프도 <strong>Cloner + Plain, Random Effector</strong> 정도 같이 해본 수준입니다.</li>
+        </ul>
+      </div>
+
+      <!-- 병사 카드 -->
+      <div class="soldiers-title">◆ 소대원 현황 보고</div>
+      <div class="soldier-grid">
+
+        <div class="soldier-card">
+          <div class="soldier-name">조성민</div>
+          <div><span class="soldier-status status-yellow">비대면 전환</span></div>
+          <div class="soldier-note">학교 개강으로 천안 귀환. 비대면으로만 수업 수강. 2 마지막에 결석이 잦아 3에도 잘 나올지 걱정됩니다.</div>
+        </div>
+
+        <div class="soldier-card star">
+          <div class="soldier-name">정재민 ★</div>
+          <div><span class="soldier-status status-green">기대주</span></div>
+          <div class="soldier-note">소통 오류로 1~2 중반을 날렸지만 막바지에 복귀. 이해도와 응용력이 뛰어나 쌤이 가르쳤을 때 어떻게 될지 기대됩니다!</div>
+        </div>
+
+        <div class="soldier-card">
+          <div class="soldier-name">황승민</div>
+          <div><span class="soldier-status status-blue">열정 넘침</span></div>
+          <div class="soldier-note">주로 비대면으로 수강. 질문이 엄청 많고 열정이 매우 좋은 친구. 잘 다뤄보시면 제2의 누군가가 될 수도 있습니다.</div>
+        </div>
+
+        <div class="soldier-card">
+          <div class="soldier-name">정수지</div>
+          <div><span class="soldier-status status-yellow">관심 필요</span></div>
+          <div class="soldier-note">잘 안 돼도 질문을 바로바로 하는 스타일이 아니에요. 자주 가서 봐주시면 좋겠습니다.</div>
+        </div>
+
+        <div class="soldier-card">
+          <div class="soldier-name">안서연</div>
+          <div><span class="soldier-status status-green">입시 목표</span></div>
+          <div class="soldier-note">3D 제작 입시가 목표. 열심히 임하고 있습니다.</div>
+        </div>
+
+        <div class="soldier-card">
+          <div class="soldier-name">한결</div>
+          <div><span class="soldier-status status-yellow">집중력 주의</span></div>
+          <div class="soldier-note">입시 목표. 자기 것에 빠지면 앞을 안 보고 놓치는 경우가 많습니다. 폰 매너모드도 자주 안 해놓습니다.</div>
+        </div>
+
+        <div class="soldier-card">
+          <div class="soldier-name">김시우</div>
+          <div><span class="soldier-status status-red">장기 결석</span></div>
+          <div class="soldier-note">현재 장기 결석 중. 복귀 여부 미정.</div>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- 마무리 -->
+    <div class="letter-closing">
+      <p class="indent">재밌고 어려운 예제들로 쌤 스타일대로 지지고 볶아주십쇼! 분명 잘 될거라는 믿음이 있습니다. 애들한테도 저보다 더더더더더더 잘 하는 분이 올거라 했으니 다들 좋아할 겁니다!!!</p>
+      <p style="margin-top:14px;">감사합니다, 세일쌤!</p>
+    </div>
+
+    <!-- 서명 -->
+    <div class="letter-sig">
+      <p>영상학과 저녁반 선임강사 올림</p>
+      <p class="sig-name">─ 이동훈 선임강사 드림 ─</p>
+      <div class="sig-seal">✦</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- 아래 탄띠 -->
+<div class="ammo-belt-bottom"></div>
+
+<!-- 조준선 힌트 -->
+<div class="crosshair-hint">
+  <svg viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="28" cy="28" r="20" stroke="#c8b97a" stroke-width="1.5"/>
+    <circle cx="28" cy="28" r="4"  stroke="#c8b97a" stroke-width="1.5"/>
+    <line x1="28" y1="2"  x2="28" y2="20" stroke="#c8b97a" stroke-width="1.5"/>
+    <line x1="28" y1="36" x2="28" y2="54" stroke="#c8b97a" stroke-width="1.5"/>
+    <line x1="2"  y1="28" x2="20" y2="28" stroke="#c8b97a" stroke-width="1.5"/>
+    <line x1="36" y1="28" x2="54" y2="28" stroke="#c8b97a" stroke-width="1.5"/>
+    <text x="50%" y="50%" dominant-baseline="central" text-anchor="middle" font-size="5" fill="#c8b97a" font-family="sans-serif">CLICK</text>
+  </svg>
+</div>
+
+<script>
+  const layer = document.getElementById('fx-layer');
+  const COLORS = ['#ffe066','#ff8800','#ff4400','#c8c8a0','#888880'];
+
+  document.addEventListener('click', (e) => {
+    const x = e.clientX, y = e.clientY;
+
+    // 화면 흔들림
+    document.body.classList.remove('shake');
+    void document.body.offsetWidth;
+    document.body.classList.add('shake');
+
+    // 총구 화염
+    const muzzle = document.createElement('div');
+    muzzle.className = 'muzzle';
+    muzzle.style.left = x + 'px';
+    muzzle.style.top  = y + 'px';
+    layer.appendChild(muzzle);
+    setTimeout(() => muzzle.remove(), 160);
+
+    // 총알 구멍
+    const hole = document.createElement('div');
+    hole.className = 'bullet-hole';
+    hole.style.left = x + 'px';
+    hole.style.top  = y + 'px';
+    layer.appendChild(hole);
+    // 구멍은 5초 후 서서히 사라짐
+    setTimeout(() => {
+      hole.style.transition = 'opacity 1s';
+      hole.style.opacity = '0';
+      setTimeout(() => hole.remove(), 1000);
+    }, 5000);
+
+    // 연기
+    const smoke = document.createElement('div');
+    smoke.className = 'smoke';
+    smoke.style.left = x + 'px';
+    smoke.style.top  = y + 'px';
+    smoke.style.setProperty('--dx', (Math.random() * 20 - 10) + 'px');
+    layer.appendChild(smoke);
+    setTimeout(() => smoke.remove(), 1050);
+
+    // 파티클 8~12개
+    const count = 8 + Math.floor(Math.random() * 5);
+    for (let i = 0; i < count; i++) {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      const angle = (Math.random() * 360) * Math.PI / 180;
+      const dist  = 30 + Math.random() * 60;
+      const tx = Math.cos(angle) * dist;
+      const ty = Math.sin(angle) * dist;
+      const size = 2 + Math.random() * 4;
+      const color = COLORS[Math.floor(Math.random() * COLORS.length)];
+      const dur = 0.25 + Math.random() * 0.35;
+
+      p.style.cssText = `
+        left:${x}px; top:${y}px;
+        width:${size}px; height:${size}px;
+        background:${color};
+        transform:translate(-50%,-50%);
+        transition: transform ${dur}s ease-out, opacity ${dur}s ease-out;
+      `;
+      layer.appendChild(p);
+
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          p.style.transform = `translate(calc(-50% + ${tx}px), calc(-50% + ${ty}px))`;
+          p.style.opacity = '0';
+        });
+      });
+      setTimeout(() => p.remove(), dur * 1000 + 50);
+    }
+
+    // 균열 방사선 (SVG)
+    const cracks = 3 + Math.floor(Math.random() * 3);
+    for (let i = 0; i < cracks; i++) {
+      const crack = document.createElement('div');
+      const angle = Math.random() * 360;
+      const len   = 18 + Math.random() * 28;
+      crack.style.cssText = `
+        position:absolute;
+        left:${x}px; top:${y}px;
+        width:${len}px; height:1px;
+        background:linear-gradient(to right, rgba(0,0,0,.45), transparent);
+        transform-origin:0 50%;
+        transform:translate(0,-50%) rotate(${angle}deg);
+        pointer-events:none;
+      `;
+      layer.appendChild(crack);
+      setTimeout(() => {
+        crack.style.transition='opacity 1s';
+        crack.style.opacity='0';
+        setTimeout(()=>crack.remove(),1000);
+      }, 5000);
+    }
+  });
+
+  // 흔들림 클래스 제거
+  document.body.addEventListener('animationend', () => {
+    document.body.classList.remove('shake');
+  });
+</script>
+</body>
+</html>
